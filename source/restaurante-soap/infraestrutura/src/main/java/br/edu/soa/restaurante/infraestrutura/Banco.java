@@ -12,6 +12,11 @@ public final class Banco {
     // Recebe os dados externos, prepara o DataSource e aplica as migrações.
     public static DataSource configurar(String url, String usuario, String senha) {
         if (url == null || usuario == null || senha == null) throw new IllegalStateException("Configure DB_URL, DB_USER e DB_PASSWORD.");
+        // Registra o driver MySQL explicitamente: no Tomcat, o DriverManager não o encontra sozinho.
+        if (url.startsWith("jdbc:mysql:")) {
+            try { Class.forName("com.mysql.cj.jdbc.Driver"); }
+            catch (ClassNotFoundException e) { throw new IllegalStateException("Driver MySQL ausente no classpath.", e); }
+        }
         DataSource ds = new SimplesDataSource(url, usuario, senha);
         Flyway.configure().dataSource(ds).locations("classpath:db/migration").load().migrate();
         return ds;

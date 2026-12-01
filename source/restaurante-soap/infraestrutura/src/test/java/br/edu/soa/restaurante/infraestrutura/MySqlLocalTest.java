@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class MySqlLocalTest {
     // Cenário: persiste conta no my sql real.
     @Test void persisteContaNoMySqlReal() {
-        var ds=Banco.configurar(System.getenv("MYSQL_TEST_URL"),System.getenv("MYSQL_TEST_USER"),System.getenv("MYSQL_TEST_PASSWORD"));
+        var ds=Banco.configurar(System.getenv("MYSQL_TEST_URL"),System.getenv("MYSQL_TEST_USER"),System.getenv().getOrDefault("MYSQL_TEST_PASSWORD", ""));
         var api=new Restaurante(new JdbcRepositorio(ds));
         var usados=api.listarMesas().stream().map(m -> m.numero()).collect(java.util.stream.Collectors.toSet());
         int numero=java.util.stream.IntStream.range(1000,10000).filter(n -> !usados.contains(n)).findFirst().orElseThrow();

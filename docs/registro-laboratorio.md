@@ -16,7 +16,7 @@ Rodando `.\scripts\maven.ps1 clean verify` (JDK 17.0.18 + Maven 3.10.0), todos o
   - `RestHttpTest`: 3 testes passaram (fluxo REST completo, códigos 400/401/403/404/405/409/415, permissões de `admin` e `garcom` e exportação do contrato para `target/openapi.json`).
 
 Resumo: 34 testes executados no total, 33 aprovados e 1 ignorado (`MySqlLocalTest`).
-Ficou pendente subir manualmente no Tomcat 10.1 externo com MySQL Server 8.4 e abrir as telas Swing (`TelaProdutos` e `TelaPedidos`) interativamente.
+A execução manual no Tomcat 10.1, com banco real e telas Swing, foi feita em 30/11/2026 (seção 5).
 
 ## 2. Comparativo SOAP vs REST (Aula 83)
 
@@ -38,3 +38,37 @@ Escolhi comparar o fluxo de **adicionar item ao pedido**:
 - **Motivo:** hoje `MesaController`, `CategoriaController`, `ProdutoController` e `PedidoController` buscam toda a lista do banco e aplicam `.skip(offset).limit(limite)` em memória.
 - **Onde alterar:** adicionar método paginado em `Repositorio.Sessao` e `Restaurante` (`aplicacao`), implementar `LIMIT ? OFFSET ?` com `PreparedStatement` no `JdbcRepositorio` (`infraestrutura`) e atualizar os controllers REST.
 - **Como validar:** criar testes em `RestauranteBancoTest` e `RestHttpTest` cadastrando vários itens e conferindo páginas diferentes sem repetição ou perda de ordem.
+
+## 5. Execução em localhost e evidências (30/11/2026)
+
+Ambiente: Eclipse + JDK 17.0.10 (Microsoft) + Maven 3.10.0 + Tomcat 10.1.36 + XAMPP (MariaDB, compatível com MySQL).
+
+### 5.1 Banco de dados
+- Bancos `restaurante_soap` e `restaurante_rest` e usuário `restaurante` criados pelo phpMyAdmin com o script de `banco/criar-bancos-mysql.sql`. Os privilégios são limitados aos dois bancos, e o usuário `root` não é usado pela aplicação.
+- Ao subir o WAR, o Flyway aplicou `V1__restaurante.sql` no `restaurante_soap` ("Successfully applied 1 migration ... now at version v1") e criou as tabelas `categoria`, `mesa`, `produto`, `pedido`, `item_pedido` e `flyway_schema_history`.
+
+### 5.2 Servidor SOAP no Tomcat (`http://localhost:8080/restaurante`)
+- Credenciais e conexão configuradas por variáveis de ambiente na launch configuration do Tomcat (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `RESTAURANTE_ADMIN_PASSWORD`, `RESTAURANTE_GARCOM_PASSWORD`, `PUBLIC_BASE_URL`), sem senhas no repositório.
+- `GET /restaurante/soap/mesas?wsdl` pede autenticação Basic e, com `admin`, devolve o WSDL do `MesaService`.
+- `GET /restaurante/cardapio/index.html?mesa=2` mostra o cardápio público da mesa 02, sem login.
+
+### 5.3 Telas Swing contra o SOAP local
+- **`TelaProdutos` (admin):** cadastro da mesa 1 (LIVRE), da categoria "Massas" (ativa) e do produto "Lasanha" a R$ 45,00 (disponível). Todos ficaram gravados no MariaDB.
+- **`TelaPedidos` (garçom):**
+  1. Abertura do pedido 1 na mesa 1: a mesa passou para OCUPADA e o botão "Abrir pedido" ficou desabilitado.
+  2. Inclusão de 2 × Lasanha: preço R$ 45,00, subtotal e total do pedido R$ 90,00, calculados pelo servidor.
+  3. Fechamento da conta: o pedido ficou FECHADO (total R$ 90,00) e a mesa voltou para LIVRE.
+  4. Com o pedido fechado, os botões Adicionar, Alterar, Remover, Fechar e Cancelar ficam desabilitados. A recusa no servidor (`PEDIDO_FECHADO`) já é verificada automaticamente em `SoapHttpTest.fluxoSoapCompletoEFAULT`.
+- **Credenciais inválidas:** com a senha errada, a tela mostra "Não foi possível concluir. Verifique conexão, credenciais..." e nenhum dado é exposto.
+
+### 5.4 Problemas encontrados e correções
+| Sintoma | Causa | Correção |
+|---|---|---|
+| Publicação no Tomcat falhou com "File not found ... target/m2e-wtp/web-resources" | O `clean verify` pela linha de comando apagou a pasta `target` que o Eclipse WTP usa | Maven > Update Project, Project > Clean e Clean no servidor antes de publicar |
+| `FlywaySqlException: No suitable driver found for jdbc:mysql://...` ao iniciar o contexto | Dentro do Tomcat, o `DriverManager` não registra sozinho o driver que fica em `WEB-INF/lib` | `Banco.configurar` carrega `com.mysql.cj.jdbc.Driver` com `Class.forName` quando a URL é `jdbc:mysql:`. Os testes com H2 continuam iguais |
+| Senha de admin recusada na inicialização | `Credenciais` exige 12 caracteres ou mais e senhas diferentes para admin e garçom | Senha de admin ajustada |
+
+### 5.5 Automático × manual
+- **Automático (Maven):** 34 testes, 33 aprovados e 1 ignorado, todos com H2 em memória e Tomcat ou Spring embarcados.
+- **Manual (esta seção):** Tomcat externo, banco real (MariaDB/XAMPP), telas Swing e cardápio no navegador.
+- **Pendente:** execução da API REST na porta 8081 com o banco `restaurante_rest` e o Swagger.

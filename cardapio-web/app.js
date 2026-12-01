@@ -21,9 +21,9 @@ function renderizar() {
   for (const p of lista) {
     const card = document.createElement('article'); card.className = 'prato';
     const img = document.createElement('img');
-    img.src = typeof p.imagem === 'string' && (/^assets\/[\w-]+\.(png|jpe?g|webp|svg)$/.test(p.imagem) || /^https:\/\//i.test(p.imagem)) ? p.imagem : 'assets/carbonara.svg';
+    img.src = typeof p.imagem === 'string' && (/^assets\/[\w-]+\.(png|jpe?g|webp|svg)$/.test(p.imagem) || /^https:\/\//i.test(p.imagem)) ? p.imagem : 'https://raw.githubusercontent.com/Prof-Sandro/restaurante-imagens/main/produtos/macarrao_espaguete.jpg';
     img.alt = p.nome; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-    img.addEventListener('error', () => { img.src = 'assets/carbonara.svg'; }, { once: true });
+    img.addEventListener('error', () => { if (img.src !== 'https://raw.githubusercontent.com/Prof-Sandro/restaurante-imagens/main/produtos/macarrao_espaguete.jpg') img.src = 'https://raw.githubusercontent.com/Prof-Sandro/restaurante-imagens/main/produtos/macarrao_espaguete.jpg'; }, { once: true });
     const detalhes = texto('div', '', 'detalhes');
     if (!p.disponivel) detalhes.append(texto('span', 'Indisponível no momento', 'indisponivel'));
     detalhes.append(texto('h3', p.nome), texto('p', p.descricao), texto('p', p.porcao, 'porcao'), texto('p', moeda.format(p.preco), 'preco'));
