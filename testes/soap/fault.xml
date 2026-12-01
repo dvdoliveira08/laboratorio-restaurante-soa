@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Finalidade: Criar as mensagens de apoio e executar o ciclo completo nos dois sistemas locais. -->
+<!-- Exemplo de falha de negócio declarada no WSDL. -->
+<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/">
+ <S:Body><S:Fault><faultcode>S:Server</faultcode><faultstring>Pedido fechado não permite alterações.</faultstring>
+ <detail><r:ErroNegocio xmlns:r="http://restaurante.soa.edu.br/v2"><r:codigo>PEDIDO_FECHADO</r:codigo><r:mensagem>Pedido fechado não permite alterações.</r:mensagem></r:ErroNegocio></detail>
+ </S:Fault></S:Body>
+</S:Envelope>

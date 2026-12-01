@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Finalidade: Criar as mensagens de apoio e executar o ciclo completo nos dois sistemas locais. -->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:r="http://restaurante.soa.edu.br/v2">
+ <soap:Body><r:adicionarItem><r:pedidoId>1</r:pedidoId><r:produtoId>1</r:produtoId><r:quantidade>2</r:quantidade></r:adicionarItem></soap:Body>
+</soap:Envelope>

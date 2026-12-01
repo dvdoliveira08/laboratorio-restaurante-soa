@@ -1,0 +1,49 @@
+# Finalidade: Criar as mensagens de apoio e executar o ciclo completo nos dois sistemas locais.
+@base = http://localhost:8081
+@usuario = admin
+# Defina a senha na configuração privada do seu cliente HTTP.
+@senha = {{$processEnv RESTAURANTE_ADMIN_PASSWORD}}
+### Público
+GET {{base}}/api/public/cardapio
+### Criar mesa (201; anote o ID)
+POST {{base}}/api/mesas
+Authorization: Basic {{usuario}} {{senha}}
+Content-Type: application/json
+
+{"numero":2}
+### Categoria
+POST {{base}}/api/categorias
+Authorization: Basic {{usuario}} {{senha}}
+Content-Type: application/json
+
+{"nome":"Massas","descricao":"Massas artesanais","ativo":true}
+### Produto — ajuste categoriaId
+POST {{base}}/api/produtos
+Authorization: Basic {{usuario}} {{senha}}
+Content-Type: application/json
+
+{"categoriaId":1,"nome":"Espaguete à carbonara","descricao":"Ovos, queijo e guanciale","imagem":"assets/carbonara.svg","preco":55.00,"porcao":"Serve 1 pessoa","disponivel":true}
+### Abrir pedido — ajuste mesaId
+POST {{base}}/api/pedidos
+Authorization: Basic {{usuario}} {{senha}}
+Content-Type: application/json
+
+{"mesaId":1}
+### Adicionar item — ajuste pedido e produto
+POST {{base}}/api/pedidos/1/itens
+Authorization: Basic {{usuario}} {{senha}}
+Content-Type: application/json
+
+{"produtoId":1,"quantidade":2}
+### Alterar quantidade — ajuste item
+PATCH {{base}}/api/pedidos/1/itens/1
+Authorization: Basic {{usuario}} {{senha}}
+Content-Type: application/json
+
+{"quantidade":3}
+### Fechar e liberar mesa
+POST {{base}}/api/pedidos/1/fechamento
+Authorization: Basic {{usuario}} {{senha}}
+### Após fechar: 409
+DELETE {{base}}/api/pedidos/1/itens/1
+Authorization: Basic {{usuario}} {{senha}}
