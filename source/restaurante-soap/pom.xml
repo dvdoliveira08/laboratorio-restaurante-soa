@@ -1,0 +1,97 @@
+<!-- Finalidade: Configurar o módulo e suas dependências. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <!-- Versão do formato do documento POM, não do Maven instalado. -->
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>br.edu.soa</groupId>
+  <artifactId>restaurante-soap</artifactId>
+  <version>2.0.0</version>
+  <packaging>pom</packaging>
+  <!-- Lista os módulos que já foram criados nesta etapa. -->
+  <modules>
+    <module>dominio</module>
+    <module>aplicacao</module>
+    <module>infraestrutura</module>
+    <module>contrato</module>
+    <module>servidor</module>
+    <module>desktop</module>
+  </modules>
+  <!-- Centraliza valores reutilizados no restante do POM. -->
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <maven.compiler.parameters>true</maven.compiler.parameters>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <metro.version>4.0.5</metro.version>
+    <spring-boot.version>3.5.16</spring-boot.version>
+  </properties>
+  <!-- Define versões padrão sem incluir automaticamente bibliotecas no módulo. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <!-- BOM: lista de versões gerenciadas; o módulo declara as dependências que realmente usa. -->
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.sun.xml.ws</groupId>
+        <!-- Runtime Metro utilizado por serviços e clientes SOAP. -->
+        <artifactId>jaxws-rt</artifactId>
+        <version>${metro.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>jakarta.xml.ws</groupId>
+        <artifactId>jakarta.xml.ws-api</artifactId>
+        <version>4.0.2</version>
+      </dependency>
+      <dependency>
+        <groupId>jakarta.jws</groupId>
+        <artifactId>jakarta.jws-api</artifactId>
+        <version>3.0.0</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+  <!-- Configura as ferramentas e recursos do build. -->
+  <build>
+    <!-- Centraliza versões e opções dos plugins usados pelo build. -->
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <!-- Ferramenta de compilação; usa o alvo Java definido no POM. -->
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.14.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <!-- Executa os testes automatizados durante a fase test. -->
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.5.3</version>
+          <configuration>
+            <useModulePath>false</useModulePath>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <!-- Empacota os recursos e classes da aplicação web em WAR. -->
+          <artifactId>maven-war-plugin</artifactId>
+          <version>3.4.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <!-- Permite executar uma classe main por um goal Maven. -->
+          <artifactId>exec-maven-plugin</artifactId>
+          <version>3.5.0</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <!-- Executa os testes automatizados durante a fase test. -->
+        <artifactId>maven-surefire-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
