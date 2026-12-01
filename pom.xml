@@ -1,0 +1,14 @@
+<!-- Finalidade: Configurar os projetos incluídos no laboratório. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <!-- Versão do formato do documento POM, não do Maven instalado. -->
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>br.edu.soa</groupId>
+  <artifactId>laboratorio-restaurante</artifactId>
+  <version>2.0.0</version>
+  <packaging>pom</packaging>
+  <!-- Lista os módulos que já foram criados nesta etapa. -->
+  <modules>
+    <module>source/restaurante-soap</module>
+    <module>source/restaurante-rest-openapi</module>
+  </modules>
+</project>

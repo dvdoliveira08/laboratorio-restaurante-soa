@@ -1,0 +1,23 @@
+# Maven / Build
+target/
+.m2/
+*.war
+*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# IDEs
+.classpath
+.project
+.settings/
+.metadata/
+.idea/
+*.iml
+.vscode/
+
+# Logs e arquivos temporários
+*.log
+hs_err_pid*
+
+# OS
+.DS_Store
+Thumbs.db

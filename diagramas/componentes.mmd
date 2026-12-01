@@ -1,0 +1,12 @@
+flowchart LR
+ A[Swing administração] -->|SOAP/XML| S[Tomcat 10.1 + Metro]
+ G[Swing garçom] -->|SOAP/XML| S
+ W[Celular / cardápio] -->|HTTP/JSON público| B[BFF Servlet]
+ W -->|HTTP/JSON público| R[Spring Boot REST]
+ S --> U[Casos de uso / aplicação]
+ B --> U
+ R --> U
+ U --> D[Domínio puro Java 17]
+ U --> P[Porta Repositorio / Sessao]
+ J[JDBC + Flyway] -. implementa .-> P
+ J --> PG[(MySQL)]
